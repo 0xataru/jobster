@@ -16,6 +16,7 @@ type Filter struct {
 	required, textExclude      match.Set
 	regionAllow, regionDeny    match.Set
 	allowUnspecified           bool
+	remoteOnly                 map[string]bool
 	maxAge                     time.Duration
 	maxAgeBySource             map[string]time.Duration
 }
@@ -26,6 +27,10 @@ func New(cfg config.Filter) (*Filter, error) {
 		allowUnspecified: cfg.Regions.AllowUnspecified,
 		maxAge:           cfg.MaxAge.D(),
 		maxAgeBySource:   make(map[string]time.Duration, len(cfg.MaxAgeBySource)),
+		remoteOnly:       make(map[string]bool, len(cfg.Regions.RemoteOnly)),
+	}
+	for _, s := range cfg.Regions.RemoteOnly {
+		f.remoteOnly[s] = true
 	}
 	for kind, d := range cfg.MaxAgeBySource {
 		f.maxAgeBySource[kind] = d.D()
@@ -73,6 +78,9 @@ func (f *Filter) Check(j job.Job, now time.Time) string {
 		}
 	} else if _, ok := f.regionAllow.First(j.Location); !ok && len(f.regionAllow) > 0 {
 		return "region_not_allowed"
+	}
+	if f.remoteOnly[j.Source] && !strings.Contains(strings.ToLower(j.Location), "remote") {
+		return "not_remote"
 	}
 	if t, ok := f.textExclude.First(j.Title, j.Location, j.Description); ok {
 		return "keyword_excluded:" + t

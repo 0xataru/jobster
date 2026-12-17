@@ -139,6 +139,36 @@ func TestParseHimalayas(t *testing.T) {
 	}
 }
 
+func TestParseJobicy(t *testing.T) {
+	jobs, err := ParseJobicy(openFixture(t, "jobicy.json"), "jobicy:golang")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(jobs) != 3 {
+		t.Fatalf("got %d jobs, want 3", len(jobs))
+	}
+	j := jobs[0]
+	if j.Source != "jobicy:golang" || j.ExternalID != "170001" || j.Title != "Middle Go Developer" ||
+		j.Company != "Gopher Labs" || j.Location != "Spain, Portugal" || j.Description != "We build Go services on Kubernetes." {
+		t.Errorf("unexpected fields: %+v", j)
+	}
+	if j.URL != "https://jobicy.com/jobs/170001-middle-go-developer" {
+		t.Errorf("URL = %q", j.URL)
+	}
+	if j.SalaryMin != 70000 || j.SalaryMax != 90000 || j.Currency != "EUR" {
+		t.Errorf("salary = %d-%d %s", j.SalaryMin, j.SalaryMax, j.Currency)
+	}
+	if want := time.Date(2026, 10, 8, 9, 30, 0, 0, time.UTC); !j.PostedAt.Equal(want) {
+		t.Errorf("PostedAt = %v", j.PostedAt)
+	}
+	if jobs[1].SalaryMax != 0 || jobs[1].Currency != "" {
+		t.Errorf("monthly rate read as salary: %d %s", jobs[1].SalaryMax, jobs[1].Currency)
+	}
+	if jobs[2].SalaryMin != 75000 || jobs[2].SalaryMax != 0 || jobs[2].Currency != "GBP" {
+		t.Errorf("null salaryMax: %d-%d %s", jobs[2].SalaryMin, jobs[2].SalaryMax, jobs[2].Currency)
+	}
+}
+
 func TestHimalayasPaging(t *testing.T) {
 	var pages atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

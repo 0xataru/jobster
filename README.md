@@ -22,6 +22,7 @@ fetch (concurrent) → filter → score → dedupe (SQLite) → Telegram digest
 | [We Work Remotely](https://weworkremotely.com) | category RSS feeds                                   | `sources.weworkremotely`      |
 | [Himalayas](https://himalayas.app)             | search API, newest first                             | `sources.himalayas`           |
 | [Djinni](https://djinni.co)                    | RSS per primary keyword                              | `sources.djinni`              |
+| [Jobicy](https://jobicy.com)                   | JSON API, newest 100 jobs per tag                    | `sources.jobicy`              |
 | Greenhouse boards                              | `boards-api.greenhouse.io/v1/boards/{slug}/jobs`     | `companies[].ats: greenhouse` |
 | Ashby boards                                   | `api.ashbyhq.com/posting-api/job-board/{slug}`       | `companies[].ats: ashby`      |
 | Lever boards                                   | `api.lever.co/v0/postings/{slug}`                    | `companies[].ats: lever`      |
@@ -179,6 +180,7 @@ A job is dropped if it fails any of these:
 | `keywords.exclude`                  | Title, location or description must match none, e.g. "US only".                                                                                                                                                                 |
 | `regions.allow` / `regions.deny`    | Location must match an allow term and no deny term. Ashby, Lever and Teamtailor add "Remote" / "Hybrid" / "On-site" to the location, so `deny: [hybrid, on-site]` works for them.                                               |
 | `regions.allow_unspecified`         | Keep jobs with no location. This is common on RemoteOK and always the case on Djinni, whose feed has no location: filter Djinni with `sources.djinni.params` instead.                                                           |
+| `regions.remote_only`               | Sources, named as after "via" in the digest (e.g. `greenhouse:mongodb`), whose location must say "Remote". For boards that list office roles by city alone.                                                                     |
 
 ### Scoring (`scoring`)
 

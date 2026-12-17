@@ -86,6 +86,7 @@ filter:
       - greece
     deny: [on-site, hybrid, in office, us only, usa only, americas only, north america only]
     allow_unspecified: true   # many RemoteOK posts have no location
+    remote_only: [greenhouse:mongodb, greenhouse:datadog]
 
 scoring:
   threshold: 6
@@ -185,6 +186,9 @@ sources:
     # Extra filters, copied from a djinni.co/jobs URL. The feed has no company
     # or location, so filter location here (jobs pass regions as unspecified).
     params: { employment: remote }
+  jobicy:
+    enabled: true
+    tags: [golang, rust]
 
 telegram:
   token_env: TELEGRAM_BOT_TOKEN
