@@ -28,17 +28,13 @@ filter:
     careers: 60d     # careers pages; jobs without a date are always kept
     hn: 35d          # the monthly thread stays relevant all month
   titles:
-    include: [engineer, developer, sre, programmer, architect]
-    exclude: [junior, intern, internship, graduate, trainee, manager, director, "sales", "account executive"]
+    include: [engineer, developer, sre, programmer]
+    exclude: [junior, intern, internship, graduate, trainee, manager, director, "sales", "account executive",
+              staff, principal, distinguished, fellow]
   keywords:
     required: ["=Go", golang, rust]
     exclude:
-      - US only
-      - USA only
-      - U.S. only
       - US citizens
-      - US residents only
-      - must be located in the US
       - security clearance
   regions:
     allow:
@@ -84,8 +80,14 @@ filter:
       - romania
       - bulgaria
       - greece
-    deny: [on-site, hybrid, in office, us only, usa only, americas only, north america only]
+      - united states
+      - usa
+      - us
+      - u.s.
+      - north america
+    deny: [on-site, hybrid, in office]
     allow_unspecified: true   # many RemoteOK posts have no location
+    remote_only: [greenhouse:mongodb, greenhouse:datadog]
 
 scoring:
   threshold: 6
@@ -93,9 +95,11 @@ scoring:
     "=Go": 5
     golang: 5
     rust: 5
+    middle: 2
+    mid: 2
     senior: 2
-    staff: 2
-    principal: 2
+    lead: -2
+    architect: -2
     backend: 1
     platform: 1
     # Another primary language in the title: Go/Rust in the description is
@@ -158,6 +162,14 @@ companies:
   - { name: Keyrock,        ats: ashby,      slug: Keyrock }
   - { name: Xata,           careers: "https://xata.io/careers" }
   - { name: MongoDB,        ats: greenhouse, slug: mongodb }
+  - { name: Coinbase,       ats: greenhouse, slug: coinbase }
+  - { name: Monzo,          ats: greenhouse, slug: monzo }
+  - { name: Chainguard,     ats: greenhouse, slug: chainguard }
+  - { name: ClickHouse,     ats: ashby,      slug: clickhouse }
+  - { name: Kraken,         ats: ashby,      slug: kraken.com }
+  - { name: Render,         ats: ashby,      slug: render }
+  - { name: 1Password,      ats: ashby,      slug: 1password }
+  - { name: Docker,         ats: ashby,      slug: docker }
   # ScyllaDB's careers page links to an openings page, which jobster follows;
   # link_pattern keeps department pages (/co/engineering/all) out.
   - name: ScyllaDB
@@ -185,6 +197,9 @@ sources:
     # Extra filters, copied from a djinni.co/jobs URL. The feed has no company
     # or location, so filter location here (jobs pass regions as unspecified).
     params: { employment: remote }
+  jobicy:
+    enabled: true
+    tags: [golang, rust]
 
 telegram:
   token_env: TELEGRAM_BOT_TOKEN
