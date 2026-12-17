@@ -189,6 +189,11 @@ func buildFetchers(cfg *config.Config) []fetch.Fetcher {
 			fs = append(fs, &fetch.Djinni{Client: client, Keyword: k, Params: s.Params})
 		}
 	}
+	if s := cfg.Sources.Jobicy; s.Enabled {
+		for _, t := range s.Tags {
+			fs = append(fs, &fetch.Jobicy{Client: client, Tag: t})
+		}
+	}
 	for _, c := range cfg.Companies {
 		switch {
 		case c.ATS != "":

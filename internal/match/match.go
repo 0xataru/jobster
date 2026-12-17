@@ -10,6 +10,7 @@ package match
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -53,12 +54,7 @@ func Compile(raw string) (Term, error) {
 
 // In reports whether the term occurs in any of texts.
 func (t Term) In(texts ...string) bool {
-	for _, s := range texts {
-		if t.re.MatchString(s) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(texts, t.re.MatchString)
 }
 
 // Set is a list of terms where any one matching counts as a match.

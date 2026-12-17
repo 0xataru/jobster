@@ -47,6 +47,7 @@ type Filter struct {
 		Allow            []string `yaml:"allow"` // location must match one
 		Deny             []string `yaml:"deny"`  // location must match none
 		AllowUnspecified bool     `yaml:"allow_unspecified"`
+		RemoteOnly       []string `yaml:"remote_only"`
 	} `yaml:"regions"`
 }
 
@@ -85,6 +86,7 @@ type Sources struct {
 	WeWorkRemotely WWR       `yaml:"weworkremotely"`
 	Himalayas      Himalayas `yaml:"himalayas"`
 	Djinni         Djinni    `yaml:"djinni"`
+	Jobicy         Jobicy    `yaml:"jobicy"`
 }
 
 // WWR selects We Work Remotely category feeds.
@@ -105,6 +107,11 @@ type Djinni struct {
 	Enabled  bool              `yaml:"enabled"`
 	Keywords []string          `yaml:"keywords"` // primary_keyword values, e.g. Golang
 	Params   map[string]string `yaml:"params"`   // extra filters from djinni.co/jobs URLs
+}
+
+type Jobicy struct {
+	Enabled bool     `yaml:"enabled"`
+	Tags    []string `yaml:"tags"`
 }
 
 // Toggle enables or disables a source.
@@ -155,6 +162,7 @@ func Default() *Config {
 			Himalayas: Himalayas{Enabled: true, Queries: []string{"golang", "rust"}, Pages: 3},
 			Djinni: Djinni{Enabled: true, Keywords: []string{"Golang", "Rust"},
 				Params: map[string]string{"employment": "remote"}},
+			Jobicy: Jobicy{Enabled: true, Tags: []string{"golang", "rust"}},
 		},
 		Telegram: Telegram{TokenEnv: "TELEGRAM_BOT_TOKEN", ChatIDEnv: "TELEGRAM_CHAT_ID"},
 	}

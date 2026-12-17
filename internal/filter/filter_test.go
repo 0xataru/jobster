@@ -126,6 +126,27 @@ func TestUnspecifiedLocationCanBeRejected(t *testing.T) {
 	}
 }
 
+func TestRemoteOnlySources(t *testing.T) {
+	var cfg config.Filter
+	cfg.Regions.RemoteOnly = []string{"greenhouse:mongodb"}
+	cfg.Regions.AllowUnspecified = true
+	f, err := New(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tt := range []struct{ source, location, want string }{
+		{"greenhouse:mongodb", "Dublin, Ireland", "not_remote"},
+		{"greenhouse:mongodb", "", "not_remote"},
+		{"greenhouse:mongodb", "Remote, Ireland", ""},
+		{"greenhouse:mongodb", "US-Remote", ""},
+		{"greenhouse:elastic", "Dublin, Ireland", ""},
+	} {
+		if got := f.Check(job.Job{Title: "x", Source: tt.source, Location: tt.location}, now); got != tt.want {
+			t.Errorf("%s %q: Check = %q, want %q", tt.source, tt.location, got, tt.want)
+		}
+	}
+}
+
 func TestMaxAgeBySourceKind(t *testing.T) {
 	f := exampleFilter(t)
 	old := job.Job{
